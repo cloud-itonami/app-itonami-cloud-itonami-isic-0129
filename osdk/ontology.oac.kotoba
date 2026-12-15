@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isic-0129
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.perennialcropcultivationcoordination.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isic-0129")
+  (:iri-base "https://itonami.cloud/ns/perennial-crop-cultivation-coordination#")
+
+  (class :perennial-crop-cultivation-coordination/CultivationLot
+    (:extends [:kotoba/Resource])
+    (:implements [:perennial-crop-cultivation-coordination/DomainGovernedArtifact])
+    (:primary-key :perennial-crop-cultivation-coordination/entityId)
+    (:required [:perennial-crop-cultivation-coordination/entityId :perennial-crop-cultivation-coordination/lotCode :perennial-crop-cultivation-coordination/cropSpecies :perennial-crop-cultivation-coordination/plantingYear :perennial-crop-cultivation-coordination/totalAreaHectares :perennial-crop-cultivation-coordination/registrationTimestamp :perennial-crop-cultivation-coordination/isActive])
+    (:invariant "Every FieldWorkRecord and TreatmentAdvice must reference a CultivationLot with isActive=true and a non-null registrationTimestamp.")
+    (:meaning "Hard gate ensuring no cultivation action proceeds before lot registration"))
+
+  (class :perennial-crop-cultivation-coordination/FieldSurvey
+    (:extends [:kotoba/Resource])
+    (:implements [:perennial-crop-cultivation-coordination/DomainGovernedArtifact])
+    (:primary-key :perennial-crop-cultivation-coordination/entityId)
+    (:required [:perennial-crop-cultivation-coordination/entityId :perennial-crop-cultivation-coordination/surveyCode :perennial-crop-cultivation-coordination/soilPh :perennial-crop-cultivation-coordination/moisturePercent :perennial-crop-cultivation-coordination/cropHealthFlag :perennial-crop-cultivation-coordination/surveyTimestamp :perennial-crop-cultivation-coordination/surveyorId])
+    (:invariant "A FieldWorkRecord with workType=spray must have an associated ApplicatorLicense with isActive=true, sprayerCalibrationStatus=valid, and wind")
+    (:meaning "Composite hard gate for spray operations combining license validity, calibration status, wind-speed buffer zone, and entry interval restrict"))
+
+  (class :perennial-crop-cultivation-coordination/TreatmentAdvice
+    (:extends [:kotoba/Resource])
+    (:implements [:perennial-crop-cultivation-coordination/DomainGovernedArtifact])
+    (:primary-key :perennial-crop-cultivation-coordination/entityId)
+    (:required [:perennial-crop-cultivation-coordination/entityId :perennial-crop-cultivation-coordination/adviceCode :perennial-crop-cultivation-coordination/adviceCategory :perennial-crop-cultivation-coordination/confidenceScore :perennial-crop-cultivation-coordination/isApproved :perennial-crop-cultivation-coordination/generatedTimestamp :perennial-crop-cultivation-coordination/requiresApplicatorLicense])
+    (:invariant "TreatmentAdvice.isApproved may only be set to true when the associated FieldSurvey.cropHealthFlag is not equal to 'unresolved'.")
+    (:meaning "Prevents treatment advice approval when crop health is unresolved"))
+
+  (class :perennial-crop-cultivation-coordination/FieldWorkRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:perennial-crop-cultivation-coordination/DomainGovernedArtifact])
+    (:primary-key :perennial-crop-cultivation-coordination/entityId)
+    (:required [:perennial-crop-cultivation-coordination/entityId :perennial-crop-cultivation-coordination/workCode :perennial-crop-cultivation-coordination/workType :perennial-crop-cultivation-coordination/operatorId :perennial-crop-cultivation-coordination/windSpeedKph :perennial-crop-cultivation-coordination/completedTimestamp :perennial-crop-cultivation-coordination/yieldQuantityKg])
+    (:invariant "TreatmentAdvice.isApproved must remain false until explicitly set by the Governor approval action; no automated workflow may transition this")
+    (:meaning "Ensures LLM-generated advice is proposal-only and never auto-executed"))
+
+  (class :perennial-crop-cultivation-coordination/ComplianceAuditEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:perennial-crop-cultivation-coordination/DomainGovernedArtifact])
+    (:primary-key :perennial-crop-cultivation-coordination/entityId)
+    (:required [:perennial-crop-cultivation-coordination/entityId :perennial-crop-cultivation-coordination/auditCode :perennial-crop-cultivation-coordination/decisionOutcome :perennial-crop-cultivation-coordination/governorRuleId :perennial-crop-cultivation-coordination/auditTimestamp :perennial-crop-cultivation-coordination/isImmutable])
+    (:invariant "Once ComplianceAuditEntry.isImmutable is set to true, no subsequent ActionType may modify any property of that entry or append a conflicting")
+    (:meaning "Immutable compliance audit trail guaranteeing no retroactive modification"))
+
+  (class :perennial-crop-cultivation-coordination/ApplicatorLicense
+    (:extends [:kotoba/Resource])
+    (:implements [:perennial-crop-cultivation-coordination/DomainGovernedArtifact])
+    (:primary-key :perennial-crop-cultivation-coordination/entityId)
+    (:required [:perennial-crop-cultivation-coordination/entityId :perennial-crop-cultivation-coordination/licenseCode :perennial-crop-cultivation-coordination/licenseeName :perennial-crop-cultivation-coordination/calibrationExpiry :perennial-crop-cultivation-coordination/sprayerCalibrationStatus :perennial-crop-cultivation-coordination/issuedTimestamp :perennial-crop-cultivation-coordination/isActive])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A license record for a field operator authorized to perform spray or applicator operations, with calibration and interval constraints."))
+
+  (relation :perennial-crop-cultivation-coordination/lotHasFieldSurvey
+    (:from :perennial-crop-cultivation-coordination/CultivationLot)
+    (:to :perennial-crop-cultivation-coordination/FieldSurvey)
+    (:foreign-key :perennial-crop-cultivation-coordination/entityId))
+
+  (relation :perennial-crop-cultivation-coordination/fieldSurveyYieldsTreatmentAdvice
+    (:from :perennial-crop-cultivation-coordination/FieldSurvey)
+    (:to :perennial-crop-cultivation-coordination/TreatmentAdvice)
+    (:foreign-key :perennial-crop-cultivation-coordination/entityId))
+
+  (relation :perennial-crop-cultivation-coordination/treatmentAdviceDrivesFieldWork
+    (:from :perennial-crop-cultivation-coordination/TreatmentAdvice)
+    (:to :perennial-crop-cultivation-coordination/FieldWorkRecord)
+    (:foreign-key :perennial-crop-cultivation-coordination/entityId))
+
+  (relation :perennial-crop-cultivation-coordination/fieldWorkRecordLoggedToAudit
+    (:from :perennial-crop-cultivation-coordination/FieldWorkRecord)
+    (:to :perennial-crop-cultivation-coordination/ComplianceAuditEntry)
+    (:foreign-key :perennial-crop-cultivation-coordination/entityId))
+
+  (relation :perennial-crop-cultivation-coordination/applicatorLicenseAuthorizesFieldWork
+    (:from :perennial-crop-cultivation-coordination/ApplicatorLicense)
+    (:to :perennial-crop-cultivation-coordination/FieldWorkRecord)
+    (:foreign-key :perennial-crop-cultivation-coordination/entityId))
+
+  (action :perennial-crop-cultivation-coordination/register-cultivation-lot
+    (:target :perennial-crop-cultivation-coordination/CultivationLot)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers a new perennial-crop cultivation lot in the Governor ledger, establishing the hard gate that no downstream action may proceed before registration."))
+
+  (action :perennial-crop-cultivation-coordination/submit-field-survey
+    (:target :perennial-crop-cultivation-coordination/FieldSurvey)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Submits a field and crop-condition survey record against a cultivation lot, including soil metrics and crop health flag assessment."))
+
+  (action :perennial-crop-cultivation-coordination/approve-treatment-advice
+    (:target :perennial-crop-cultivation-coordination/TreatmentAdvice)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Governor approval of a sealed LLM-generated treatment or scheduling advisory, enforcing closed-op-allowlist and applicator-license pre-checks."))
+
+  (action :perennial-crop-cultivation-coordination/log-field-work-completion
+    (:target :perennial-crop-cultivation-coordination/FieldWorkRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Appends a completed field work record to the audit ledger, capturing operator identity, wind-speed buffer zone compliance, and yield metrics."))
+
+  (action :perennial-crop-cultivation-coordination/seal-compliance-audit-entry
+    (:target :perennial-crop-cultivation-coordination/ComplianceAuditEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Seals an audit ledger entry as immutable, preventing any subsequent modification and finalizing the compliance trail for a governance decision."))
+
+  (action :perennial-crop-cultivation-coordination/renew-applicator-license
+    (:target :perennial-crop-cultivation-coordination/ApplicatorLicense)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Renews an applicator license after sprayer calibration verification, resetting the calibration expiry and reactivating spray-operation authorization."))
+
+)

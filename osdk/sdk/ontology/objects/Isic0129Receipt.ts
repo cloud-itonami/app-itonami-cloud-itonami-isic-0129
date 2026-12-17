@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { FieldSurvey } from './FieldSurvey.js';
+import type { Isic0129SchemeEntry } from './Isic0129SchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,27 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace CultivationLot {
+export namespace Isic0129Receipt {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'cropSpecies'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isActive'
-    | 'lotCode'
-    | 'plantingYear'
-    | 'registrationTimestamp'
-    | 'totalAreaHectares'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly fieldSurveys: FieldSurvey.ObjectSet;
+    readonly schemeEntry: $SingleLinkAccessor<Isic0129SchemeEntry>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -45,21 +52,9 @@ export namespace CultivationLot {
     /**
      *   property status: active
      *
-     *   display name: 'CropSpecies'
-     */
-    readonly cropSpecies: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -75,33 +70,39 @@ export namespace CultivationLot {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LotCode'
+     *   display name: 'ReceiptId'
      */
-    readonly lotCode: $PropType['string'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'PlantingYear'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly plantingYear: $PropType['integer'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RegistrationTimestamp'
+     *   display name: 'RootCid'
      */
-    readonly registrationTimestamp: $PropType['timestamp'] | undefined;
+    readonly rootCid: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TotalAreaHectares'
+     *   display name: 'SchemeEntryId'
      */
-    readonly totalAreaHectares: $PropType['double'] | undefined;
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -114,38 +115,44 @@ export namespace CultivationLot {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<CultivationLot, CultivationLot.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isic0129Receipt, Isic0129Receipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof CultivationLot.Props = keyof CultivationLot.Props,
-  > = $Osdk.Instance<CultivationLot, OPTIONS, K>;
+    K extends keyof Isic0129Receipt.Props = keyof Isic0129Receipt.Props,
+  > = $Osdk.Instance<Isic0129Receipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof CultivationLot.Props = keyof CultivationLot.Props,
+    K extends keyof Isic0129Receipt.Props = keyof Isic0129Receipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface CultivationLot extends $ObjectTypeDefinition {
+export interface Isic0129Receipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'CultivationLot';
-  primaryKeyApiName: 'entityId';
+  apiName: 'Isic0129Receipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: CultivationLot.ObjectSet;
-    props: CultivationLot.Props;
-    linksType: CultivationLot.Links;
-    strictProps: CultivationLot.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'CultivationLot';
-    description: 'A registered cultivation lot representing a defined area of perennial crops under management, gated by the Governor before any downstream action.';
-    displayName: 'Cultivation Lot';
+    objectSet: Isic0129Receipt.ObjectSet;
+    props: Isic0129Receipt.Props;
+    linksType: Isic0129Receipt.Links;
+    strictProps: Isic0129Receipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Isic0129Receipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ISIC-0129.';
+    displayName: 'ISIC-0129 Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -153,18 +160,24 @@ export interface CultivationLot extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      fieldSurveys: $ObjectMetadata.Link<FieldSurvey, true>;
+      schemeEntry: $ObjectMetadata.Link<Isic0129SchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -174,21 +187,9 @@ export interface CultivationLot extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CropSpecies'
-       */
-      cropSpecies: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -204,33 +205,39 @@ export interface CultivationLot extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'OntologyVerificationState'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LotCode'
+       *   display name: 'ReceiptId'
        */
-      lotCode: $PropertyDef<'string', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PlantingYear'
+       *   display name: 'RepositoryAnchorId'
        */
-      plantingYear: $PropertyDef<'integer', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RegistrationTimestamp'
+       *   display name: 'RootCid'
        */
-      registrationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TotalAreaHectares'
+       *   display name: 'SchemeEntryId'
        */
-      totalAreaHectares: $PropertyDef<'double', 'nullable', 'single'>;
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -243,22 +250,28 @@ export interface CultivationLot extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.CultivationLot';
+    rid: 'ri.Isic0129Receipt';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const CultivationLot = {
+export const Isic0129Receipt = {
   type: 'object',
-  apiName: 'CultivationLot',
+  apiName: 'Isic0129Receipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.CultivationLot',
+    rid: 'ri.Isic0129Receipt',
   },
-} satisfies CultivationLot & { internalDoNotUseMetadata: { rid: string } } as CultivationLot;
+} satisfies Isic0129Receipt & { internalDoNotUseMetadata: { rid: string } } as Isic0129Receipt;
